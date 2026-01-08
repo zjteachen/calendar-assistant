@@ -16,6 +16,11 @@
 
     <div class="form-group">
       <label>Assignments:</label>
+      <div style="display: flex; gap: 10px; margin-bottom: 10px; align-items: center;">
+        <label for="globalTime" style="margin: 0; font-size: 13px;">Set time for all:</label>
+        <input type="time" id="globalTime" value="23:59" style="padding: 5px; border: 1px solid #ddd; border-radius: 4px;">
+        <button id="applyGlobalTime" style="padding: 5px 10px; font-size: 13px; background: #4285f4; color: white; border: none; border-radius: 4px; cursor: pointer;">Apply to All</button>
+      </div>
       <div id="assignmentList">
         <!-- Initial assignment will be populated by JavaScript -->
       </div>

@@ -4,6 +4,8 @@ document.addEventListener("DOMContentLoaded", function () {
   const addAssignmentBtn = document.getElementById("addAssignment");
   const submitBtn = document.getElementById("submit");
   const statusDiv = document.getElementById("status");
+  const globalTimeInput = document.getElementById("globalTime");
+  const applyGlobalTimeBtn = document.getElementById("applyGlobalTime");
 
   function showStatus(message, type) {
     statusDiv.textContent = message;
@@ -11,6 +13,58 @@ document.addEventListener("DOMContentLoaded", function () {
     setTimeout(() => {
       statusDiv.style.display = "none";
     }, 5000);
+  }
+
+  async function saveState() {
+    const courseName = courseNameInput.value;
+    const assignments = [];
+    const items = assignmentList.querySelectorAll(".assignment-item");
+
+    items.forEach((item) => {
+      const name = item.querySelector(".assignment-name").value;
+      const date = item.querySelector(".assignment-date").value;
+      assignments.push({ name, date });
+    });
+
+    await browser.storage.local.set({
+      courseName,
+      assignments,
+    });
+  }
+
+  async function loadState() {
+    const data = await browser.storage.local.get(["courseName", "assignments"]);
+
+    if (data.courseName) {
+      courseNameInput.value = data.courseName;
+    }
+
+    if (data.assignments && data.assignments.length > 0) {
+      assignmentList.innerHTML = "";
+      data.assignments.forEach((assignment) => {
+        const item = document.createElement("div");
+        item.className = "assignment-item";
+
+        item.innerHTML = `
+          <input type="text" class="assignment-name" placeholder="Assignment name" value="${assignment.name}">
+          <input type="datetime-local" class="assignment-date" value="${assignment.date}">
+          <button class="remove-btn">×</button>
+        `;
+
+        const removeBtn = item.querySelector(".remove-btn");
+        removeBtn.addEventListener("click", function () {
+          item.remove();
+          updateRemoveButtons();
+          saveState();
+        });
+
+        assignmentList.appendChild(item);
+      });
+      updateRemoveButtons();
+    } else {
+      // Initialize with one assignment if no saved state
+      assignmentList.appendChild(createAssignmentItem());
+    }
   }
 
   function createAssignmentItem() {
@@ -21,8 +75,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const currentCount =
       assignmentList.querySelectorAll(".assignment-item").length + 1;
 
-    // Set default date to current date/time
+    // Set default date to current date at 11:59 PM
     const now = new Date();
+    now.setHours(23, 59, 0, 0);
     const defaultDateTime = now.toISOString().slice(0, 16);
 
     item.innerHTML = `
@@ -48,12 +103,35 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  // Initialize with one assignment
-  assignmentList.appendChild(createAssignmentItem());
+  // Load saved state or initialize with one assignment
+  loadState();
+
+  // Add input event listeners to save state on changes
+  courseNameInput.addEventListener("input", saveState);
+
+  // Use event delegation for assignment inputs since they're dynamically created
+  assignmentList.addEventListener("input", saveState);
 
   addAssignmentBtn.addEventListener("click", function () {
     assignmentList.appendChild(createAssignmentItem());
     updateRemoveButtons();
+    saveState();
+  });
+
+  applyGlobalTimeBtn.addEventListener("click", function () {
+    const time = globalTimeInput.value;
+    if (!time) return;
+
+    const items = assignmentList.querySelectorAll(".assignment-item");
+    items.forEach((item) => {
+      const dateInput = item.querySelector(".assignment-date");
+      if (dateInput.value) {
+        // Keep the date part, just update the time
+        const currentDate = dateInput.value.split("T")[0];
+        dateInput.value = `${currentDate}T${time}`;
+      }
+    });
+    saveState();
   });
 
   submitBtn.addEventListener("click", async function () {
@@ -105,6 +183,9 @@ document.addEventListener("DOMContentLoaded", function () {
         assignmentList.innerHTML = "";
         assignmentList.appendChild(createAssignmentItem());
         updateRemoveButtons();
+        // Clear saved state after successful submission
+        await browser.storage.local.clear();
+        saveState();
       } else {
         showStatus(`Error: ${response.error}`, "error");
       }
