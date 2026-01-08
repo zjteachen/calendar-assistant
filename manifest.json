@@ -1,0 +1,29 @@
+{
+  "manifest_version": 2,
+  "name": "Course Assignment Calendar",
+  "version": "1.0",
+  "description": "Add course assignment due dates to Google Tasks",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "calendar-assistant@example.com"
+    }
+  },
+  "permissions": [
+    "storage",
+    "identity",
+    "https://www.googleapis.com/*"
+  ],
+  "browser_action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "48": "icon.png"
+    }
+  },
+  "background": {
+    "scripts": ["background.js"],
+    "persistent": false
+  },
+  "icons": {
+    "48": "icon.png"
+  }
+}

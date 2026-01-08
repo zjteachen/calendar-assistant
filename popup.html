@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Course Assignment Calendar</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Add Course Assignments</h2>
+
+    <div class="form-group">
+      <label for="courseName">Course Name:</label>
+      <input type="text" id="courseName" placeholder="e.g., CS 101">
+    </div>
+
+    <div class="form-group">
+      <label>Assignments:</label>
+      <div id="assignmentList">
+        <div class="assignment-item">
+          <input type="text" class="assignment-name" placeholder="Assignment name">
+          <input type="datetime-local" class="assignment-date">
+          <button class="remove-btn" style="display: none;">×</button>
+        </div>
+      </div>
+      <button id="addAssignment">+ Add Another Assignment</button>
+    </div>
+
+    <div class="button-group">
+      <button id="submit">Add to Google Tasks</button>
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <div style="text-align: center; margin-top: 20px; padding-top: 15px; border-top: 1px solid #e0e0e0;">
+      <a href="setup-oauth.html" target="_blank" style="color: #4285f4; text-decoration: none; font-size: 13px;">⚙️ Setup OAuth / First Time Setup</a>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>OAuth Setup Helper</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .code-block {
+      background: #f5f5f5;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 12px;
+      font-family: monospace;
+      font-size: 13px;
+      word-break: break-all;
+      margin: 10px 0;
+    }
+    .step {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 15px;
+      margin: 15px 0;
+    }
+    .step h3 {
+      margin-top: 0;
+      color: #1967d2;
+    }
+    .copy-btn {
+      background: #34a853;
+      font-size: 12px;
+      padding: 6px 12px;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>OAuth 2.0 Setup Helper</h2>
+
+    <div class="step">
+      <h3>Step 1: Configure Google Cloud Console</h3>
+      <ol style="line-height: 1.8;">
+        <li>Go to <a href="https://console.cloud.google.com" target="_blank">Google Cloud Console</a></li>
+        <li>Create a project or select existing one</li>
+        <li>Enable <strong>Google Tasks API</strong> (APIs & Services → Library)</li>
+        <li>Configure <strong>OAuth consent screen</strong> (APIs & Services → OAuth consent screen)
+          <ul style="margin-top: 5px;">
+            <li>User type: External</li>
+            <li>Add your email as a test user</li>
+          </ul>
+        </li>
+        <li>Get your extension's redirect URI:
+          <ul style="margin-top: 5px;">
+            <li>Click "Get Redirect URI" button below (in the last section)</li>
+            <li>Copy the redirect URI that appears</li>
+          </ul>
+        </li>
+        <li>Go to <strong>Credentials → Create Credentials → OAuth 2.0 Client ID</strong></li>
+        <li><strong>Application type: Web application</strong></li>
+        <li>Give it a name (e.g., "Course Calendar Extension")</li>
+        <li>Under <strong>Authorized redirect URIs</strong>, click "Add URI"</li>
+        <li>Paste your extension's redirect URI from step 5</li>
+        <li>Click <strong>Create</strong></li>
+        <li>Copy both the <strong>Client ID</strong> and <strong>Client Secret</strong></li>
+      </ol>
+      <p style="background: #ffe0e0; border-left: 4px solid #dc3545; padding: 10px; margin-top: 10px; font-size: 13px;">
+        <strong>🚨 IMPORTANT:</strong> This configuration is for <strong>personal use only</strong>. The client secret will be stored in your browser and is not secure for distribution. Do not share this extension with your credentials configured.
+      </p>
+    </div>
+
+    <div class="step">
+      <h3>Step 2: Save Your OAuth Credentials</h3>
+      <label for="clientIdInput" style="display: block; margin-bottom: 5px; font-size: 13px; color: #555;">Client ID:</label>
+      <input type="text" id="clientIdInput" placeholder="Paste your Client ID here (ends with .apps.googleusercontent.com)" style="width: 100%; margin-bottom: 15px;">
+
+      <label for="clientSecretInput" style="display: block; margin-bottom: 5px; font-size: 13px; color: #555;">Client Secret:</label>
+      <input type="password" id="clientSecretInput" placeholder="Paste your Client Secret here" style="width: 100%; margin-bottom: 10px;">
+
+      <button id="saveClientId">Save Credentials</button>
+      <div id="saveStatus" class="status"></div>
+
+      <p style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 10px; margin-top: 15px; font-size: 12px;">
+        <strong>⚠️ Security Note:</strong> The client secret will be stored in your browser's local storage. This extension is for <strong>personal use only</strong> and should not be distributed with your credentials embedded.
+      </p>
+    </div>
+
+    <div class="step">
+      <h3>Step 3: Test Authentication</h3>
+      <button id="testAuth">Test Google Login</button>
+      <div id="authStatus" class="status"></div>
+      <p style="font-size: 13px; color: #666; margin-top: 10px;">
+        This will open a Google login popup. Make sure you added your email as a test user in the OAuth consent screen!
+      </p>
+    </div>
+
+    <div class="step" style="background: #f0f7ff;">
+      <h3>📋 Extension Redirect URI (for reference)</h3>
+      <p style="font-size: 13px; color: #555; margin-bottom: 10px;">
+        This is the redirect URI your extension uses during OAuth. You don't need to add it to Google Cloud Console for Desktop app clients, but it's useful to know for troubleshooting.
+      </p>
+      <button id="getRedirectUrl">Get Redirect URI</button>
+      <div id="redirectResult" style="display: none; margin-top: 10px;">
+        <p><strong>Your Extension's Redirect URI:</strong></p>
+        <div class="code-block" id="redirectUri"></div>
+        <button class="copy-btn" id="copyRedirect">Copy to Clipboard</button>
+        <p style="font-size: 12px; color: #666; margin-top: 8px; background: #fff; padding: 8px; border-radius: 4px; border-left: 3px solid #4285f4;">
+          <strong>Note:</strong> Desktop app OAuth clients don't require this URI to be pre-registered in Google Cloud Console. The extension sends it dynamically during the OAuth flow, and Google accepts it without pre-registration.
+        </p>
+      </div>
+    </div>
+
+    <p style="text-align: center; margin-top: 20px;">
+      <a href="popup.html" style="color: #4285f4;">← Back to Main App</a>
+    </p>
+  </div>
+
+  <script src="setup-oauth.js"></script>
+</body>
+</html>
