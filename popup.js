@@ -75,10 +75,12 @@ document.addEventListener("DOMContentLoaded", function () {
     const currentCount =
       assignmentList.querySelectorAll(".assignment-item").length + 1;
 
-    // Set default date to current date at 11:59 PM
+    // Set default date to current date at 11:59 PM (in local time)
     const now = new Date();
-    now.setHours(23, 59, 0, 0);
-    const defaultDateTime = now.toISOString().slice(0, 16);
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    const defaultDateTime = `${year}-${month}-${day}T23:59`;
 
     item.innerHTML = `
       <input type="text" class="assignment-name" placeholder="Assignment name" value="Assignment ${currentCount}">
@@ -183,8 +185,8 @@ document.addEventListener("DOMContentLoaded", function () {
         assignmentList.innerHTML = "";
         assignmentList.appendChild(createAssignmentItem());
         updateRemoveButtons();
-        // Clear saved state after successful submission
-        await browser.storage.local.clear();
+        // Clear saved form state after successful submission (but preserve OAuth credentials)
+        await browser.storage.local.remove(["courseName", "assignments"]);
         saveState();
       } else {
         showStatus(`Error: ${response.error}`, "error");
